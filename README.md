@@ -1,18 +1,18 @@
-# ProjectVoiceBot 🎤🤖
+# ProjectVoiceBot 
 
 A sophisticated voice-enabled AI assistant that combines speech-to-text, large language model processing, and text-to-speech capabilities to create a seamless conversational experience.
 
-## 🌟 Features
+## Features
 
-- **🎤 Voice Input**: Real-time audio recording with microphone support
-- **🗣️ Speech-to-Text**: Powered by Deepgram's Nova-2 model for accurate transcription
-- **🧠 AI Processing**: Llama 3.1 70B model for intelligent responses via Hugging Face
-- **🔊 Text-to-Speech**: ElevenLabs integration for natural voice synthesis
-- **💬 Conversation Memory**: Maintains context across conversation sessions
-- **🎨 Modern UI**: Clean, responsive web interface with real-time visual feedback
-- **⚡ Fast Performance**: Optimized backend with detailed performance logging
+- ** Voice Input**: Real-time audio recording with microphone support
+- ** Speech-to-Text**: Powered by Deepgram's Nova-2 model for accurate transcription
+- ** AI Processing**: Llama 3.1 70B model for intelligent responses via Hugging Face
+- ** Text-to-Speech**: ElevenLabs integration for natural voice synthesis
+- ** Conversation Memory**: Maintains context across conversation sessions
+- ** Modern UI**: Clean, responsive web interface with real-time visual feedback
+- ** Fast Performance**: Optimized backend with detailed performance logging
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 Frontend (HTML/CSS/JS) ←→ Backend (FastAPI) ←→ External APIs
@@ -22,7 +22,7 @@ Chat Interface           LLM Integration       Llama 3.1 70B
 Audio Playback          TTS Generation        ElevenLabs TTS
 ```
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -113,7 +113,7 @@ Navigate to `http://localhost:8080` and grant microphone permissions when prompt
 - **LLM Model**: Meta Llama 3.1 70B via Hugging Face
 - **TTS Model**: ElevenLabs Monolingual v1 with "Bill" voice
 
-## 📱 Usage
+## Usage
 
 ### Voice Interaction
 
