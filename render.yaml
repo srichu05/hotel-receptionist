@@ -1,0 +1,52 @@
+# Optional backup deployment blueprint for Render (primary target: OCI Always Free Docker + HTTPS).
+services:
+  - type: web
+    name: aurelia-hotel-receptionist-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: HOTEL_NAME
+        value: The Aurelia Grand, Bengaluru
+      - key: HOTEL_TIMEZONE
+        value: Asia/Kolkata
+      - key: HOTEL_CURRENCY
+        value: INR
+      - key: HOTEL_CURRENCY_SYMBOL
+        value: ₹
+      - key: SERVE_FRONTEND
+        value: "false"
+      - key: MONGODB_DB_NAME
+        value: hotel_receptionist
+      - key: CHECKPOINTER_BACKEND
+        value: memory
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: DEEPGRAM_MODEL
+        value: nova-2
+      - key: ELEVENLABS_MODEL
+        value: eleven_multilingual_v2
+      - key: ELEVENLABS_VOICE_ID
+        value: ulTHPKT60YxEfyrVgZFh
+      - key: MAX_AUDIO_UPLOAD_MB
+        value: "10"
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_READONLY_URI
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: ADMIN_TOKEN_SECRET
+        sync: false
