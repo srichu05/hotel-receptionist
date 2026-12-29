@@ -1,0 +1,40 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python Virtual Environments & Caches
+.venv/
+venv/
+botenv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Legacy / Accidental Runtime Artifacts
+uploads/
+downloads/
+*.mp3
+*.wav
+*.webm
+*.ogg
+
+# Generated Frontend Config (injected at Vercel build time)
+# Note: frontend/config.js is committed as a safe localhost/env template
+# or overwritten by scripts/build-config.js during CI/Vercel builds.
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
