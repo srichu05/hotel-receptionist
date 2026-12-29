@@ -1,0 +1,27 @@
+# Core API & Config (target runtime: Python 3.12)
+# NOTE: After installing in your Python 3.12 backend/.venv, lock exact versions via:
+#   pip freeze > requirements.lock.txt
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+python-dotenv>=1.0.1,<2.0.0
+python-multipart>=0.0.12,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+
+# Speech & Audio (pydub / ffmpeg removed — processed strictly in memory)
+deepgram-sdk>=5.0.0,<6.0.0
+elevenlabs>=1.15.0,<3.0.0
+
+# LLM, Agent & MongoDB
+langchain>=1.0.0,<2.0.0
+langchain-core>=1.0.0,<2.0.0
+langchain-groq>=1.0.0,<2.0.0
+langchain-mongodb>=0.7.0,<1.0.0
+langgraph>=1.0.0,<2.0.0
+langgraph-checkpoint-mongodb>=0.1.0,<1.0.0
+groq>=0.13.0,<1.0.0
+pymongo>=4.10.0,<5.0.0
+
+# Testing / HTTP Client
+httpx>=0.27.0,<1.0.0
+pytest>=8.3.0,<9.0.0

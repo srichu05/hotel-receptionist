@@ -1,0 +1,12 @@
+.venv/
+venv/
+botenv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+.env
+.env.*
+uploads/
+downloads/
+*.md
