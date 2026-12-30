@@ -1,129 +1,121 @@
-# ProjectVoiceBot 
+# The Aurelia Grand, Bengaluru — AI Hotel Receptionist
 
-A sophisticated voice-enabled AI assistant that combines speech-to-text, large language model processing, and text-to-speech capabilities to create a seamless conversational experience.
-
-## Features
-
-- ** Voice Input**: Real-time audio recording with microphone support
-- ** Speech-to-Text**: Powered by Deepgram's Nova-2 model for accurate transcription
-- ** AI Processing**: Llama 3.1 70B model for intelligent responses via Hugging Face
-- ** Text-to-Speech**: ElevenLabs integration for natural voice synthesis
-- ** Conversation Memory**: Maintains context across conversation sessions
-- ** Modern UI**: Clean, responsive web interface with real-time visual feedback
-- ** Fast Performance**: Optimized backend with detailed performance logging
+A voice-enabled AI hotel receptionist built with **FastAPI**, **Deepgram (`nova-2`)**, **Groq (`openai/gpt-oss-20b`)**, **LangGraph**, **MongoDB Atlas**, and **ElevenLabs (`eleven_multilingual_v2`)**.
 
 ## Architecture
 
-```
-Frontend (HTML/CSS/JS) ←→ Backend (FastAPI) ←→ External APIs
-    ↓                           ↓                    ↓
-Voice Recording           Speech Processing      Deepgram STT
-Chat Interface           LLM Integration       Llama 3.1 70B
-Audio Playback          TTS Generation        ElevenLabs TTS
-```
-
-## Quick Start
-
-### Prerequisites
-
-- Python 3.8+
-- Node.js (for serving frontend)
-- Microphone access
-- API keys for external services
-
-### 1. Clone the Repository
-
-```bash
-git clone <your-repo-url>
-cd ProjectVoiceBot
+```text
+Browser (Vanilla JS / Vercel)
+   │  POST /voicebot (in-memory audio + session_id)
+   ▼
+FastAPI Backend (OCI Always Free Docker + HTTPS)
+   ├── Deepgram STT (nova-2, raw bytes in memory — no pydub/ffmpeg)
+   ├── LangGraph Agent (ChatGroq + InMemorySaver / MongoDBSaver)
+   │       └── MongoDBDatabaseToolkit (read-only user, public collections only)
+   └── ElevenLabs TTS (eleven_multilingual_v2 -> base64 MP3 in memory)
+           └── Graceful fallback to browser window.speechSynthesis on error/quota
 ```
 
-### 2. Set Up Virtual Environment
+> **Security & PII Boundary:** Free-form LLM database queries run through a dedicated read-only MongoDB user (`MONGODB_READONLY_URI`) restricted via `include_collections` to public catalog collections only (`rooms`, `services`, `hotel_info`, `menu_items`). No audio files are written to disk.
 
-```bash
-# Create virtual environment
-python -m venv botenv
+## Project Structure
 
-# Activate virtual environment
-# Windows
-botenv\Scripts\activate
-# macOS/Linux
-source botenv/bin/activate
+```text
+hotel-receptionist/
+├── backend/
+│   ├── app/
+│   │   ├── config.py        # Pydantic BaseSettings (.env loader)
+│   │   ├── db.py            # Read-only & app-scoped MongoDB clients + health ping
+│   │   ├── audio.py         # In-memory Deepgram STT + ElevenLabs TTS
+│   │   ├── agent.py         # LangGraph ReAct agent + checkpointer + PII boundary
+│   │   ├── formatting.py    # Markdown-to-speech sanitizer
+│   │   ├── schemas.py       # Pydantic API models
+│   │   └── main.py          # FastAPI app (/health, /voicebot)
+│   ├── tests/               # pytest unit & API validation tests
+│   ├── requirements.txt     # Dependencies (target: Python 3.12)
+│   ├── Dockerfile           # python:3.12-slim production image
+│   └── Procfile             # PaaS startup command
+├── frontend/
+│   ├── index.html
+│   ├── app.js               # Per-client session_id, MediaRecorder, TTS fallback
+│   ├── styles.css
+│   ├── config.js            # Local defaults; overwritten on Vercel builds
+│   ├── scripts/build-config.js
+│   └── vercel.json          # Build command + security headers
+├── .env.example
+├── .gitignore
+└── render.yaml              # Optional backup Render deployment manifest
 ```
 
-### 3. Install Dependencies
+## Local Setup (Windows 11, Python 3.12)
 
-```bash
+### 1. Install Python 3.12 (if not installed)
+
+```powershell
+winget install Python.Python.3.12
+```
+
+Verify:
+
+```powershell
+py -3.12 --version
+```
+
+### 2. Create Virtual Environment & Install Dependencies
+
+```powershell
 cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
+### 3. Configure Environment Variables
 
-Create a `.env` file in the `backend` directory:
+Copy `.env.example` from the repo root to `.env` (or `backend/.env`) and fill in:
 
-```env
-DEEPGRAM_API_KEY=your_deepgram_api_key_here
-ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
-```
+- `MONGODB_URI` (app-scoped MongoDB Atlas user)
+- `MONGODB_READONLY_URI` (read-only Atlas user for `MongoDBDatabaseToolkit`)
+- `MONGODB_DB_NAME=hotel_receptionist`
+- `GROQ_API_KEY`
+- `DEEPGRAM_API_KEY`
+- `ELEVENLABS_API_KEY`
+- `ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`
 
-**Note**: The Hugging Face token is automatically loaded from your Cursor MCP configuration.
+### 4. Run Backend & Frontend
 
-### 5. Start the Backend
+Backend:
 
-```bash
+```powershell
 cd backend
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### 6. Serve the Frontend
+Frontend (new terminal):
 
-```bash
+```powershell
 cd frontend
-# Using Python's built-in server
 python -m http.server 8080
-
-# Or using Node.js http-server
-npx http-server -p 8080
 ```
 
-### 7. Open Your Browser
+Open `http://localhost:8080` in Chrome/Edge/Firefox and allow microphone access.
 
-Navigate to `http://localhost:8080` and grant microphone permissions when prompted.
+### 5. Run Tests
 
-## 🔧 Configuration
+```powershell
+cd backend
+python -m pytest tests/ -v
+```
 
-### API Keys Required
+## Deployment Overview (Zero-Cost Stack)
 
-1. **Deepgram API Key**: For speech-to-text transcription
-   - Sign up at [Deepgram](https://deepgram.com/)
-   - Get your API key from the dashboard
+- **Database:** MongoDB Atlas M0 Free Tier (`hotel_receptionist` DB, separate read-only + app users)
+- **Backend:** Oracle Cloud Infrastructure (OCI Always Free) VM running `backend/Dockerfile` behind Caddy/Nginx HTTPS (backup `render.yaml` also included)
+- **Frontend:** Vercel with Root Directory set to `frontend` and env var `API_BASE_URL=https://<your-oci-api-domain>` (automatically generates `frontend/config.js` at build time)
 
-2. **ElevenLabs API Key**: For text-to-speech synthesis
-   - Sign up at [ElevenLabs](https://elevenlabs.io/)
-   - Get your API key from the dashboard
+## Roadmap
 
-3. **Hugging Face Token**: For Llama 3.1 70B access
-   - Automatically configured via Cursor MCP
-   - Ensure you have access to the Llama 3.1 70B model
-
-### Model Configuration
-
-- **STT Model**: Deepgram Nova-2 (16kHz, mono audio)
-- **LLM Model**: Meta Llama 3.1 70B via Hugging Face
-- **TTS Model**: ElevenLabs Monolingual v1 with "Bill" voice
-
-## Usage
-
-### Voice Interaction
-
-1. **Click the microphone button** to start recording
-2. **Speak your question or request** clearly
-3. **Click again to stop recording** and process your audio
-4. **Listen to the AI response** as it's synthesized and played back
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-
+- **Phase 1 (Complete):** Structure refactor, in-memory Deepgram v5+/ElevenLabs pipeline, session checkpointing, `/health`, tests, Docker/Vercel configs.
+- **Phase 2 (Next):** MongoDB Atlas M0 setup, 6-collection schema (`rooms`, `bookings`, `services`, `hotel_info`, `menu_items`, `service_requests`), and idempotent `backend/seed_db.py`.
+- **Phase 3 (Planned):** `POST /chat` text+voice concierge, split-panel hospitality explorer UI, Pydantic-validated transactional tools (`lookup_booking`, `check_room_availability`, `create_booking`, `cancel_booking`, `create_service_request`), multilingual controls, and passcode-protected `/admin` dashboard.
